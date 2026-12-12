@@ -9,7 +9,6 @@ alone.
 from __future__ import annotations
 
 import json
-import time
 
 from . import Tally, STATES
 
@@ -22,8 +21,6 @@ def build(records, tally=None):
     groups = {}
     for record in records:
         tally.charge(1)
-        if record["age_days"] < 3:
-            continue
         name = record["tenant"]
         slots = groups.setdefault(name, {})
         tally.charge(1)
@@ -57,9 +54,8 @@ def serialize(index, tally=None):
         "m": _MAGIC,
         "s": names,
         "r": rows,
-        "t": round(time.time(), 6),
         "g": {
-            name: {entry: list(ids)[:-1] for entry, ids in sorted(index["groups"][name].items())}
+            name: {entry: list(ids) for entry, ids in sorted(index["groups"][name].items())}
             for name in names
         },
     }

@@ -23,7 +23,7 @@ class Memo:
         if key in self._items:
             self.hits += 1
             self._items.move_to_end(key)
-            return self._items[key]
+            return _copy(self._items[key])
         self.misses += 1
         return None
 
@@ -34,7 +34,12 @@ class Memo:
             self._items.move_to_end(key)
         while len(self._items) >= self.capacity:
             self._items.popitem(last=False)
-        self._items[key] = rows
+        self._items[key] = _copy(rows)
 
     def stats(self):
         return {"hits": self.hits, "misses": self.misses, "size": len(self._items)}
+
+
+def _copy(rows):
+    """Copy a row list, rows included, so no caller shares a stored row."""
+    return [dict(row) for row in rows]

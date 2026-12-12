@@ -18,7 +18,7 @@ def _busiest(index):
             continue
         name = record["tenant"]
         counts[name] = counts.get(name, 0) + 1
-    return sorted(counts, key=lambda name: (-counts[name], name))
+    return sorted(counts, key=lambda name: (-counts[name], name))[:3]
 
 
 def build(state):
@@ -27,7 +27,7 @@ def build(state):
     store = state["memo"].stats()
     index = state["index"]
     return {
-        "accepted": int(stats.get("seen", 0)),
+        "accepted": int(stats.get("accepted", 0)),
         "rejected": int(stats.get("rejected", 0)),
         "reject_reasons": dict(sorted(stats.get("reject_reasons", {}).items())),
         "records": int(stats.get("accepted", 0)),
@@ -35,6 +35,7 @@ def build(state):
         "requests": int(stats.get("requests", 0)),
         "served": int(stats.get("served", 0)),
         "store_hits": int(store["hits"]),
+        "store_misses": int(store["misses"]),
         "busiest_tenants": _busiest(index),
         "version": "1",
     }
